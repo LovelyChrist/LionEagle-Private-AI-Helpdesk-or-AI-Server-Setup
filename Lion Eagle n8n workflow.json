@@ -1,0 +1,137 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Hi there! I’m… half lion, half eagle. That’s right — I have the lion’s courage to roar at the sunrise, and the eagle’s vision to spot a squirrel from three miles away! 👋\nHow can I assist you today?",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "37866eaf-893a-4b12-8c64-f91edc4e063e",
+      "name": "When chat message received",
+      "webhookId": "0594ae27-2d62-48a9-ad9d-9dc58bda96f3"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = ($('When chat message received').first().json.chatInput || \"\").toLowerCase();\n\nconst sop1 = `SOP-001: Client Drive Reimaging & Windows 11 Installation\nSteps:\n1. Remove and Connect the Client Drive: Power down the client computer completely, unplug the power cable, and carefully remove its internal storage drive (SSD or hard drive). Connect the drive securely to the USB-to-SATA/NVMe adapter on your IT workbench PC, and confirm that the drive powers on and appears in Windows Disk Management.\n\n\n\n\n\n2. Launch Macrium Reflect: Open Macrium Reflect on the workbench PC using administrator privileges so it has full access to attached storage devices. Navigate to the Restore tab and locate the LionEagle standardized Windows 11 master image stored on the local workbench repository.\n\n\n\n\n\n\n\n\n3. Select Target Drive and Deploy Image: Click Browse for an image file (or select the active LionEagle Windows 11 image) and click Restore Image. Carefully select the client's attached drive as the destination disk—double-checking the drive size and model number so you do not overwrite a workbench drive—then start the cloning process and wait for the verification check to complete.\n\n\n\n\n\n\n4. Alternative USB Boot Strategy (For Non-Removable Drives): If the client computer has a soldered drive or cannot be opened easily, plug the standardized LionEagle Windows 11 bootable USB drive directly into an open USB port on the client machine. Power on the computer and immediately tap F12 or F11 (depending on the manufacturer) to open the one-time boot menu, select the USB drive from the list, and follow the on-screen installer prompts to wipe the old partitions and install Windows 11.`;\n\n\nconst sop2 = `SOP-002: Client Data Backup & Archiving\nSteps:\n1. Remove and Connect the Client Drive: Power down the client workstation completely, unplug all power cables, open the case, and carefully remove the internal storage drive (SSD or hard drive). Connect the drive securely to your IT workbench USB-to-SATA/NVMe hardware adapter, and plug the adapter into the workbench PC.Verification: Confirm the drive powers on and appears properly in Windows Disk Management or File Explorer.\n\n\n2. Launch Macrium Reflect and Select Source Disk: Open Macrium Reflect on the workbench PC using administrator privileges. On the main dashboard, review the partition map and select the attached client drive as your source disk, ensuring all user data partitions are checked.Verification: Double-check the drive capacity and model number against the client hardware to ensure you selected the correct source disk.\n\n\n3. Choose the Destination Directory: Click the option to image the selected disk and navigate to the local workbench storage directory (/workbench/client_backup/) as your destination folder. Give the backup file a clear identifier using the client's asset tag or ticket number.Verification: Verify that the destination path points correctly to /workbench/client_backup/ and that your storage drive has enough free space to hold the full image.\n\n\n4. Execute Full Backup Image: Click Finish and then select Run this backup now to start the archive process. Let the system run uninterrupted until the backup completes and the final verification pass finishes.Verification: A success notification appears on screen, and the new .mrimg backup file is visible inside the /workbench/client_backup/ directory.`;\n\n\nconst windowsDefinition = `Windows is a proprietary operating system developed by Microsoft that manages computer hardware and lets users run software, store files, and browse the internet through a visual interface.`;\n\nconst fallback = `This issue is not covered by current SOPs. Would you like me to escalate this and call a Tier 2 human technician? Please contact the LionEagle Helpdesk directly at ext. (561) 667 9023.`;\n\nconst isWhatIsWindows =\n  (input.includes(\"what is windows\") || input.includes(\"what's windows\") || input.includes(\"define windows\")) &&\n  !input.includes(\"11\");\n\nconst isWin11 =\n  input.includes(\"win 11\") ||\n  input.includes(\"windows 11\") ||\n  input.includes(\"reimage\") ||\n  input.includes(\"reimaging\");\n\nconst isBackup =\n  input.includes(\"back up\") ||\n  input.includes(\"backup\") ||\n  input.includes(\"archive\") ||\n  input.includes(\"data\");\n\nconst isSopConceptOrStep =\n  input.includes(\"windows\") ||\n  input.includes(\"step\") ||\n  input.includes(\"macrium\") ||\n  input.includes(\"reflect\") ||\n  input.includes(\"adapter\") ||\n  input.includes(\"f12\") ||\n  input.includes(\"f11\") ||\n  input.includes(\"boot\") ||\n  input.includes(\"usb\") ||\n  input.includes(\"image\") ||\n  input.includes(\"mrimg\") ||\n  input.includes(\"explain\") ||\n  input.includes(\"what is\");\n\nlet selectedSOP = fallback;\nlet instructions = `Output the exact fallback message provided below:`;\n\nif (isWhatIsWindows) {\n  selectedSOP = windowsDefinition;\n  instructions = `Output the exact definition provided below without changing any words:`;\n} else if (isWin11 && !isBackup) {\n  selectedSOP = sop1;\n  instructions = `If the user asks for a specific step (such as step 1, 2, 3, or 4), output ONLY that step. If the user asks a basic question about Windows 11, Macrium Reflect, or a term in the SOP (such as \"what is windows 11?\"), answer it clearly and concisely. Otherwise, output the exact procedure text below without changing any steps:`;\n} else if (isBackup && !isWin11) {\n  selectedSOP = sop2;\n  instructions = `If the user asks for a specific step (such as step 1, 2, 3, or 4), output ONLY that step. If the user asks a basic question about backups, Macrium Reflect, or a term in the SOP, answer it clearly and concisely. Otherwise, output the exact procedure text below without changing any steps:`;\n} else if (isSopConceptOrStep || (isWin11 && isBackup)) {\n  selectedSOP = `${sop1}\\n\\n${sop2}`;\n  instructions = `Use the SOPs below to help answer the user's question. If they ask for a specific step (like step 1, 2, 3, or 4) and do not specify which SOP, provide the matching step clearly (noting SOP-001 vs SOP-002 if both have it). If they ask a basic question like \"what is windows 11?\" or \"what is macrium reflect?\", answer clearly and concisely in plain terms:`;\n}\n\nreturn {\n  json: {\n    finalPrompt: `You are an internal IT Helpdesk Assistant for LionEagle Managed Services.\nUser Question: ${input}\n\n${instructions}\n\n${selectedSOP}`\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "4daeed9c-dc8e-4f74-b360-063e7d56510e",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://ollama:11434/api/generate",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "model",
+              "value": "phi4-mini:latest"
+            },
+            {
+              "name": "=prompt",
+              "value": "=={{ $json.finalPrompt }}"
+            },
+            {
+              "name": "stream",
+              "value": "={{ false }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "39694c3a-9a14-4336-9d96-d3598fe5a1d6",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e5a2ead5-4e92-423e-a485-f757b4e6bd9f",
+              "name": "OUTPUT",
+              "value": "={{ $json.response }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        0
+      ],
+      "id": "e3bf1517-c5b4-4f1a-b0cc-06e21ce113c9",
+      "name": "Edit Fields"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "1029d264-85cc-46ea-88ee-73a0169437aa",
+  "meta": {
+    "instanceId": "e610257f1b7b7666841e196c8f021f2e46f45b7541ae4b0a82dceb54b4302696"
+  },
+  "nodeGroups": [],
+  "id": "BGeCFoZQLEvaMSq4",
+  "tags": []
+}
